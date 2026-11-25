@@ -235,6 +235,12 @@ a{color:inherit;text-decoration:none}
 const CONFIG={
   brand:'BRAND',                       // placeholder until the name is chosen
   currency:'EGP',
+  shopify:{
+    domain:'wtv8yb-hz.myshopify.com',
+    token:'9c32f4d14a5e53c2e97eb746e2cb6870',   // Storefront PUBLIC token. Safe to ship in the browser.
+    apiVersion:'2026-07'
+  },
+  sampleFallback:true,                 // true: if Shopify has no products (or cannot be reached) show the sample pieces. Set to false at launch.
   shipping:null,                       // later: function(governorate) -> price, or a Shopify delivery profile
   freeShippingFrom:null,               // later: a number in EGP
   discountCodes:null,                  // later: handled by Shopify discount codes
@@ -290,11 +296,76 @@ const SEED={
     P('og-tee','OG Tee','T-shirt',['men','drop-00'],600,['black','bone'],LET,'Sample copy. From the first drop.',{soldOut:true})
   ]
 };
+const COLOR_HEX={black:'#0F0F10',white:'#F2F2EE',bone:'#EFEBE1',cream:'#EFE6D2',beige:'#CDBFA6',sand:'#C8B89A',khaki:'#8F8665',olive:'#4E5238',green:'#2F4A3A',navy:'#16213E',blue:'#2442FF',red:'#B3202A',burgundy:'#5A1424',brown:'#4A3426',grey:'#575B63',gray:'#575B63',charcoal:'#2D3035',silver:'#B7BAC0',pink:'#D9A0B0',purple:'#4B2F7A',orange:'#D9632B',yellow:'#E3C23B'};
+const hexFor=n=>COLOR_HEX[String(n).toLowerCase().trim()]||COLOR_HEX[String(n).toLowerCase().split(/[\s/-]+/).pop()]||'#575B63';
+const PRODUCTS_Q=inv=>`query($cursor:String){products(first:50,after:$cursor,sortKey:CREATED_AT,reverse:true){pageInfo{hasNextPage endCursor}nodes{handle title productType tags description images(first:6){nodes{url}}variants(first:100){nodes{id availableForSale ${inv?'quantityAvailable':''} price{amount} selectedOptions{name value}}}}}}`;
+async function sfetch(query,variables){
+  const sh=CONFIG.shopify;
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),9000);
+  try{
+    const r=await fetch('https://'+sh.domain+'/api/'+sh.apiVersion+'/graphql.json',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','X-Shopify-Storefront-Access-Token':sh.token},body:JSON.stringify({query,variables:variables||{}})});
+    if(!r.ok)throw new Error('Storefront API '+r.status);
+    return await r.json();
+  }finally{clearTimeout(t);}
+}
+function mapProduct(n){
+  const vs=n.variants.nodes;
+  const optName=(v,re)=>{const o=v.selectedOptions.find(o=>re.test(o.name));return o?o.value:null;};
+  const colors=[],sizes=[],variants=[];
+  vs.forEach(v=>{
+    const c=optName(v,/^colou?r$/i)||'Default',z=optName(v,/^size$/i)||'One size';
+    if(!colors.find(x=>x.name===c))colors.push({name:c,hex:hexFor(c)});
+    if(sizes.indexOf(z)<0)sizes.push(z);
+    const q=v.quantityAvailable!=null?Math.max(0,v.quantityAvailable):(v.availableForSale?20:0);
+    variants.push({id:v.id,color:c,size:z,qty:v.availableForSale?q:0});
+  });
+  const prices=vs.map(v=>parseFloat(v.price.amount)).filter(x=>!isNaN(x));
+  return {handle:n.handle,title:n.title,productType:n.productType||'Piece',tags:n.tags.map(t=>t.toLowerCase()),price:prices.length?Math.min.apply(null,prices):null,colors,sizes,description:(n.description||'').trim(),variants,images:n.images.nodes.map(i=>i.url+(i.url.indexOf('?')<0?'?width=1100':''))};
+}
+function buildCatalog(products){
+  const nums=[];
+  products.forEach(p=>p.tags.forEach(t=>{const m=/^drop-(\d+)$/.exec(t);if(m&&nums.indexOf(+m[1])<0)nums.push(+m[1]);}));
+  nums.sort((a,b)=>b-a);
+  if(!nums.length)nums.push(1);
+  const pad=n=>String(n).padStart(2,'0');
+  const drops=nums.map((n,i)=>({handle:'drop-'+pad(n),title:'Drop '+pad(n),current:i===0}));
+  return {drops,audiences:[{handle:'men',title:'Men'},{handle:'women',title:'Women'}],products};
+}
 const Store={
-  async getCatalog(){ return SEED; },          // later: Storefront API products + collections
-  async createOrder(order){                    // later: cart + buyer identity -> Shopify checkout (cash on delivery)
-    await new Promise(r=>setTimeout(r,500));
-    return {number:'BR-'+(1000+Math.floor(Math.random()*9000))};
+  live:false,
+  async getCatalog(){
+    try{
+      let all=[],cursor=null,inv=true;
+      for(let guard=0;guard<10;guard++){
+        let j=await sfetch(PRODUCTS_Q(inv),{cursor});
+        if(j.errors&&inv){inv=false;j=await sfetch(PRODUCTS_Q(false),{cursor});}   // token without inventory scope: fall back to availableForSale
+        if(j.errors||!j.data)throw new Error(JSON.stringify(j.errors||'no data'));
+        all=all.concat(j.data.products.nodes);
+        if(!j.data.products.pageInfo.hasNextPage)break;
+        cursor=j.data.products.pageInfo.endCursor;
+      }
+      const products=all.map(mapProduct).filter(p=>p.variants.length&&p.price!=null);
+      if(products.length){Store.live=true;return buildCatalog(products);}
+    }catch(e){console.warn('Shopify catalog unavailable:',e);}
+    return CONFIG.sampleFallback?SEED:buildCatalog([]);
+  },
+  async createOrder(order){
+    if(!Store.live){                            // sample mode: nothing is sent
+      await new Promise(r=>setTimeout(r,500));
+      return {number:'BR-'+(1000+Math.floor(Math.random()*9000))};
+    }
+    const c=order.customer,parts=c.name.split(/\s+/),first=parts.shift(),last=parts.join(' ')||first;
+    const phone='+20'+c.phone.replace(/\D/g,'').slice(-10);
+    const lines=order.lines.map(l=>{const v=variant(findP(l.handle),l.color,l.size);return {merchandiseId:v.id,quantity:l.qty};});
+    const base={lines,note:'Governorate: '+c.gov+(c.note?' | Courier note: '+c.note:''),attributes:[{key:'Governorate',value:c.gov},{key:'Payment',value:'Cash on delivery'}]};
+    const withBuyer=Object.assign({},base,{buyerIdentity:{phone,countryCode:'EG',deliveryAddressPreferences:[{deliveryAddress:{firstName:first,lastName:last,address1:c.addr,city:c.city,province:c.gov,country:'EG',phone}}]}});
+    const M='mutation($input:CartInput!){cartCreate(input:$input){cart{id checkoutUrl}userErrors{field message}}}';
+    let j=await sfetch(M,{input:withBuyer}),cc=j.data&&j.data.cartCreate;
+    if(!cc||!cc.cart||(j.errors&&j.errors.length)){   // address prefill rejected: retry with items only, customer types the address at checkout
+      j=await sfetch(M,{input:base});cc=j.data&&j.data.cartCreate;
+    }
+    if(!cc||!cc.cart||!cc.cart.checkoutUrl)throw new Error((cc&&cc.userErrors&&cc.userErrors[0]&&cc.userErrors[0].message)||'Could not start checkout');
+    return {checkoutUrl:cc.cart.checkoutUrl};
   }
 };
 const Analytics={ track(name,data){ window.dispatchEvent(new CustomEvent('analytics',{detail:{name,data}})); } }; // later: Meta Pixel, GA4
@@ -439,9 +510,9 @@ function renderList(r){
   state.active=Math.min(Math.floor(state.list.length/2),Math.max(0,state.list.length-1));
   if(state.list.length>5) state.active=0;
   const cur=state.catalog.drops.find(d=>d.current);
-  let title=cur.title,sub=state.list.length+' pieces';
+  let title=cur.title,sub=state.list.length+(state.list.length===1?' piece':' pieces');
   if(r.view==='archive'){title='Archive';sub='Past drops';}
-  if(r.view==='audience'){const a=state.catalog.audiences.find(x=>x.handle===r.audience);title=a.title;sub=(r.type?typeLabel(r.type)+' · ':'')+state.list.length+' pieces';}
+  if(r.view==='audience'){const a=state.catalog.audiences.find(x=>x.handle===r.audience);title=a.title;sub=(r.type?typeLabel(r.type)+' · ':'')+state.list.length+(state.list.length===1?' piece':' pieces');}
   renderNav(r);
   const v=$('#view');
   if(!state.list.length){
@@ -469,7 +540,7 @@ function renderList(r){
   setTimeout(()=>$$('.item').forEach(el=>el.classList.remove('enter')),1400);
 }
 function footer(){
-  return `<footer class="wrap foot"><p>${esc(CONFIG.brand)} · Prototype with placeholder pieces, prices and policies.</p><p>Shipping, returns, privacy, terms and contact pages are added before launch.</p></footer>`;
+  return `<footer class="wrap foot">${Store.live?`<p>${esc(CONFIG.brand)} · Cash on delivery across Egypt</p>`:`<p>${esc(CONFIG.brand)} · Prototype with placeholder pieces, prices and policies.</p><p>Shipping, returns, privacy, terms and contact pages are added before launch.</p>`}</footer>`;
 }
 function layoutRack(){
   const stage=$('#stage');if(!stage)return;
@@ -635,7 +706,7 @@ function renderPV(swap){
 /* ============================================================
    cart
    ============================================================ */
-function loadCart(){try{const c=JSON.parse(localStorage.getItem('rack-cart')||'[]');if(Array.isArray(c))state.cart=c.filter(l=>findP(l.handle));}catch(e){state.cart=[];}}
+function loadCart(){try{const c=JSON.parse(localStorage.getItem('rack-cart')||'[]');if(Array.isArray(c))state.cart=c.filter(l=>findP(l.handle)&&variant(findP(l.handle),l.color,l.size));}catch(e){state.cart=[];}}
 function saveCart(){try{localStorage.setItem('rack-cart',JSON.stringify(state.cart));}catch(e){}updateCartCount();}
 function updateCartCount(){const n=state.cart.reduce((a,l)=>a+l.qty,0);$$('#cartCount,[data-cc]').forEach(el=>el.textContent=n);}
 const subtotal=()=>state.cart.reduce((a,l)=>a+findP(l.handle).price*l.qty,0);
@@ -687,7 +758,7 @@ function openCheckout(){
   Analytics.track('InitiateCheckout',{value:subtotal()});
   const ov=$('#checkoutView');
   const recap=state.cart.map(l=>{const p=findP(l.handle),c=p.colors.find(x=>x.name===l.color)||p.colors[0];
-    return `<div class="l">${garment(p.productType,c.hex,'front',{thumb:true})}<div>${esc(p.title)}<p>${esc(l.color)} · ${esc(l.size)} · x${l.qty}</p></div><span>${money(p.price*l.qty)}</span></div>`;}).join('');
+    return `<div class="l">${p.images&&p.images.length?art(p,c,'front'):garment(p.productType,c.hex,'front',{thumb:true})}<div>${esc(p.title)}<p>${esc(l.color)} · ${esc(l.size)} · x${l.qty}</p></div><span>${money(p.price*l.qty)}</span></div>`;}).join('');
   ov.innerHTML=`
   <div class="wrap ov-bar"><button class="back" data-action="close-checkout">&larr; Back</button><span class="brand" style="font-size:20px">${esc(CONFIG.brand)}</span></div>
   <div class="wrap co">
@@ -707,8 +778,8 @@ function openCheckout(){
         <label class="off"><input type="radio" name="pay" disabled> InstaPay <small>Soon</small></label>
         <label class="off"><input type="radio" name="pay" disabled> Card <small>Soon</small></label>
       </div>
-      <button class="btn primary block" type="submit" id="coSubmit" style="margin-top:22px">Place order</button>
-      <p class="proto">Prototype: no order is sent or saved.</p>
+      <button class="btn primary block" type="submit" id="coSubmit" style="margin-top:22px">${Store.live?'Continue to secure checkout':'Place order'}</button>
+      ${Store.live?'<p class="proto">You will confirm your order on the next page. Pay in cash when it arrives.</p>':'<p class="proto">Prototype: no order is sent or saved.</p>'}
     </form>
     <aside class="recap"><p class="eyebrow" style="margin-bottom:6px">Your order</p>${recap}
       <div class="sum" style="margin-top:14px"><span>Subtotal</span><span>${money(subtotal())}</span></div>
@@ -731,9 +802,13 @@ function submitCheckout(e){
   $$('.field[data-f]').forEach(f=>{const m=errs[f.dataset.f];f.classList.toggle('bad',!!m);$('.e',f).textContent=m||'';});
   const first=Object.keys(errs)[0];
   if(first){const el=$('.field[data-f="'+first+'"] input, .field[data-f="'+first+'"] select');el.focus();return;}
-  const btn=$('#coSubmit');btn.textContent='Placing order…';btn.disabled=true;
+  const btn=$('#coSubmit');btn.textContent=Store.live?'Opening checkout…':'Placing order…';btn.disabled=true;
   const order={customer:v,payment:'cash_on_delivery',lines:state.cart.map(l=>Object.assign({},l)),subtotal:subtotal()};
-  Store.createOrder(order).then(res=>{
+  Store.createOrder(order).catch(err=>{
+    console.warn(err);btn.disabled=false;btn.textContent='Continue to secure checkout';toast('Could not open checkout. Check your connection and try again.');return null;
+  }).then(res=>{
+    if(!res)return;
+    if(res.checkoutUrl){Analytics.track('InitiateCheckout',{value:order.subtotal});location.href=res.checkoutUrl;return;}
     Analytics.track('Purchase',{value:order.subtotal,id:res.number});
     const total=order.subtotal;
     $('#checkoutView').innerHTML=`<div class="wrap ov-bar"><span class="brand" style="font-size:20px">${esc(CONFIG.brand)}</span></div>
