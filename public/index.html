@@ -4,7 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0A0A0A">
-<title>Rack Storefront</title>
+<title>MIZAR</title>
+<meta name="description" content="MIZAR. Streetwear. Limited drops. Cash on delivery across Egypt.">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MIZAR">
+<meta property="og:title" content="MIZAR">
+<meta property="og:description" content="Streetwear. Limited drops.">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+/* Opening intro: decide before first paint so the header logo never flashes. Once per visit; skipped for reduced motion.
+   Short version for paid or social visitors and for links that open a piece; full version for direct and search visitors. */
+(function(){
+  var d=document.documentElement,run=true;
+  try{if(sessionStorage.getItem('mizar-intro'))run=false;}catch(e){}
+  try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)run=false;}catch(e){}
+  if(!run)return;
+  var host='';try{host=new URL(document.referrer).hostname;}catch(e){}
+  var short=/[?&](utm_[a-z_]+|fbclid|gclid|ttclid|igshid|wbraid|gbraid|msclkid)=/i.test(location.search)
+    ||/(^|\.)(instagram|facebook|fb|tiktok|snapchat|messenger)\.com$|(^|\.)(t\.co|x\.com|twitter\.com|fb\.me|fb\.watch)$/i.test(host)
+    ||/^#piece-/.test(location.hash);
+  window.__mizarIntro={mode:short?'short':'full'};
+  d.classList.add('intro-on');
+  setTimeout(function(){d.classList.remove('intro-on');},9000);
+})();
+</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&display=swap">
 <style>
 /* Layout concept: a black stage with a hanging rail. The active piece steps forward, neighbours blur back. Blue appears only on actions and on the light under the piece. */
@@ -194,6 +221,7 @@ a{color:inherit;text-decoration:none}
   .bar{grid-template-columns:1fr auto;gap:0 12px;row-gap:0}
   .nav{grid-column:1/-1;order:3;justify-content:flex-start;gap:22px;border-top:1px solid var(--line);margin:0 calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:0 max(16px,env(safe-area-inset-left,0px))}
   .brand{font-size:24px}
+  .top .brand svg{height:26px}
   .head{padding-top:18px}
   .head .eyebrow{display:none}
   .arrow{width:40px;height:40px;top:34%}
@@ -211,13 +239,30 @@ a{color:inherit;text-decoration:none}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* brand logo in the header (pad 0 so the intro lands exactly on it) */
+.top .brand{display:block;line-height:0}
+.top .brand svg{display:block;height:30px;width:auto}
+/* opening intro */
+html.intro-on{overflow:hidden}
+html.intro-on #brand svg{opacity:0}
+#world{transform-origin:50% 40vh}
+.mi{position:fixed;inset:0;z-index:100;cursor:pointer;touch-action:manipulation;overflow:hidden}
+.mi svg{position:absolute;inset:0;display:block;width:100%;height:100%}
+.mi-grain{position:absolute;inset:-10%;opacity:.09;pointer-events:none;mix-blend-mode:screen;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  animation:mi-grain .9s steps(1) infinite}
+@keyframes mi-grain{0%{transform:translate(0,0)}17%{transform:translate(-3%,2%)}34%{transform:translate(2%,-3%)}51%{transform:translate(-2%,-1%)}68%{transform:translate(3%,3%)}85%{transform:translate(-1%,3%)}}
+.mi-vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,rgba(0,0,0,0) 45%,rgba(0,0,0,.55) 100%)}
+.mi-skip{position:absolute;left:0;right:0;bottom:max(20px,env(safe-area-inset-bottom,0px));text-align:center;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(245,245,242,.42);pointer-events:none}
 </style>
 </head>
 <body>
 
+<div id="world">
 <header class="top">
   <div class="wrap bar">
-    <a class="brand" href="#home" id="brand">BRAND</a>
+    <a class="brand" href="#home" id="brand" aria-label="MIZAR home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-140.0 -859.0 3048.1 1185.5" role="img" aria-label="MIZAR"><title>MIZAR</title><defs></defs><g transform="translate(-38.1 0)"><path fill="#F5F5F2" d="M38.1 0V-859.4H299.8L372.1 -335.4L443.8 -859.4H708V0H550.8V-619.1L452.1 0H297.9L193.4 -619.1V0Z M896.4 0V-859.4H1062.4V0Z M1228.3 0V-156.2L1425.1 -701.2H1247.3V-859.4H1606.2V-709L1406 -158.2H1597.9V0Z M1757.5 0 1840.5 -859.4H2132L2213.5 0H2050.9L2038.7 -138.7H1935.2L1924.5 0ZM1947.4 -275.9H2025.5L1987.9 -712.9H1980.1Z M2386.2 0V-859.4H2649.9Q2715.8 -859.4 2749.5 -829.3Q2783.2 -799.3 2794.7 -745.4Q2806.2 -691.4 2806.2 -618.7Q2806.2 -548.3 2788.3 -506.3Q2770.5 -464.4 2721.2 -448.2Q2761.7 -439.9 2778.1 -408Q2794.5 -376 2794.5 -325.2V0H2625V-336.4Q2625 -374 2609.6 -383.1Q2594.3 -392.1 2560.1 -392.1V0ZM2561.1 -541H2602.6Q2638.2 -541 2638.2 -618.7Q2638.2 -668.9 2630.4 -684.6Q2622.6 -700.2 2601.1 -700.2H2561.1Z"/></g><path fill="#2442FF" d="M-140.0 180.0 L530.6 171.3 L2237.5 171.3 L2908.1 180.0 L2237.5 188.7 L530.6 188.7 Z"/><path transform="translate(1237.54 33.50) scale(12.2083)" d="M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z" fill="#F5F5F2"/></svg></a>
     <nav class="nav" id="nav" aria-label="Shop"></nav>
     <button class="cartbtn" data-action="cart" aria-label="Open cart">Cart <b id="cartCount">0</b></button>
   </div>
@@ -225,6 +270,7 @@ a{color:inherit;text-decoration:none}
 </header>
 
 <main id="view"></main>
+</div>
 
 <section class="overlay" id="pieceView" role="dialog" aria-modal="true" aria-label="Piece details" hidden></section>
 <section class="overlay" id="checkoutView" role="dialog" aria-modal="true" aria-label="Checkout" hidden></section>
@@ -240,7 +286,7 @@ a{color:inherit;text-decoration:none}
    Left empty on purpose until stock, prices and a courier exist.
    ============================================================ */
 const CONFIG={
-  brand:'BRAND',                       // placeholder until the name is chosen
+  brand:'MIZAR',
   currency:'EGP',
   shopify:{
     domain:'wtv8yb-hz.myshopify.com',
@@ -881,6 +927,151 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('submit',e=>{if(e.target.id==='coForm')submitCheckout(e);});
 
+const MizarIntro=(function(){
+/* ================= MizarIntro: this block is what goes into the site ================= */
+var L={"letters":["M38.1 0V-859.4H299.8L372.1 -335.4L443.8 -859.4H708V0H550.8V-619.1L452.1 0H297.9L193.4 -619.1V0Z","M896.4 0V-859.4H1062.4V0Z","M1228.3 0V-156.2L1425.1 -701.2H1247.3V-859.4H1606.2V-709L1406 -158.2H1597.9V0Z","M1757.5 0 1840.5 -859.4H2132L2213.5 0H2050.9L2038.7 -138.7H1935.2L1924.5 0ZM1947.4 -275.9H2025.5L1987.9 -712.9H1980.1Z","M2386.2 0V-859.4H2649.9Q2715.8 -859.4 2749.5 -829.3Q2783.2 -799.3 2794.7 -745.4Q2806.2 -691.4 2806.2 -618.7Q2806.2 -548.3 2788.3 -506.3Q2770.5 -464.4 2721.2 -448.2Q2761.7 -439.9 2778.1 -408Q2794.5 -376 2794.5 -325.2V0H2625V-336.4Q2625 -374 2609.6 -383.1Q2594.3 -392.1 2560.1 -392.1V0ZM2561.1 -541H2602.6Q2638.2 -541 2638.2 -618.7Q2638.2 -668.9 2630.4 -684.6Q2622.6 -700.2 2601.1 -700.2H2561.1Z"],"shift":-38.1,"width":2768.1,"cap":859,"ly":180,"lt":14,"ext":140,"star":293,"sd":"M12 0 C13 8 16 11 24 12 C16 13 13 16 12 24 C11 16 8 13 0 12 C8 11 11 8 12 0 Z","vb":[-140,-859,3048.1,1185.5]};
+var EXP='cubic-bezier(.16,1,.3,1)', IO='cubic-bezier(.65,0,.35,1)';
+/* seconds. portal = the dive into the star */
+var TIMES={
+  full: {dot:.2,  line:[.4,.8],  sweep:[.95,1.0], star:1.55, portal:[2.45,1.0], header:3.15},
+  short:{dot:0,   line:[.02,.3], sweep:[.12,.5],  star:.5,   portal:[.8,.6],    header:1.2}
+};
+function starPath(px,py,sp){
+  return L.sd.replace(/(-?\d*\.?\d+)\s+(-?\d*\.?\d+)/g,function(m,a,b){return (px+(a-12)*sp).toFixed(2)+' '+(py+(b-12)*sp).toFixed(2);});
+}
+function diagRadius(){ /* where the star's edge crosses the 45 degree line, in the 24 unit grid */
+  var P=[[12,0],[13,8],[16,11],[24,12]],best=1e9,r=12;
+  for(var i=0;i<=200;i++){var t=i/200,u=1-t;
+    var x=u*u*u*P[0][0]+3*u*u*t*P[1][0]+3*u*t*t*P[2][0]+t*t*t*P[3][0];
+    var y=u*u*u*P[0][1]+3*u*u*t*P[1][1]+3*u*t*t*P[2][1]+t*t*t*P[3][1];
+    var dx=x-12,dy=12-y,d=Math.abs(dx-dy); if(d<best){best=d;r=Math.hypot(dx,dy);} }
+  return r;
+}
+function MizarIntro(o){
+  var root=o.root, header=o.headerLogo, world=o.world, mode=o.mode||'full', speed=o.speed||1, fixed=!!o.fixed;
+  var T=TIMES[mode], rr=root.getBoundingClientRect(), rw=o.width||rr.width, rh=o.height||rr.height;
+  var phone=rw<640, anims=[], done=false, vb=L.vb;
+  var W=Math.min(rw*(phone?.8:.46),760), k=W/vb[2], H=vb[3]*k;
+  var x0=(rw-W)/2, y0=(rh-H)/2-H*.02, tx=x0-vb[0]*k, ty=y0-vb[1]*k;
+  var Px=tx+L.width/2*k, Py=ty+L.ly*k, sp=L.star*k/24;
+  var D=Math.max(Math.hypot(Px,Py),Math.hypot(rw-Px,Py),Math.hypot(Px,rh-Py),Math.hypot(rw-Px,rh-Py));
+  var SEND=1.12*D/(diagRadius()*sp);
+  var hole=starPath(Px,Py,sp);
+  var LX0=-L.ext, LX1=L.width+L.ext, LH=L.lt/2, cx=L.width/2, cy=L.ly, CAP=L.cap;
+  var lets=L.letters.map(function(d){return '<path fill="#F5F5F2" d="'+d+'"/>';}).join('');
+  var clip=L.letters.map(function(d){return '<path transform="translate('+L.shift+' 0)" d="'+d+'"/>';}).join('');
+  var starT='translate('+(-L.star/2)+' '+(-L.star/2)+') scale('+(L.star/24)+')';
+  var starAbs='translate('+(cx-L.star/2)+' '+(cy-L.star/2)+') scale('+(L.star/24)+')';
+  var svg='<svg width="'+rw+'" height="'+rh+'" viewBox="0 0 '+rw+' '+rh+'" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>'
+   +'<radialGradient id="mi-bgg" gradientUnits="userSpaceOnUse" cx="'+rw/2+'" cy="'+rh*.48+'" r="'+Math.max(rw,rh)*.62+'"><stop offset="0" stop-color="#1c1c1c"/><stop offset=".55" stop-color="#0e0e0e"/><stop offset="1" stop-color="#0A0A0A"/></radialGradient>'
+   +'<linearGradient id="mi-g" gradientUnits="userSpaceOnUse" x1="'+LX0+'" y1="0" x2="'+LX1+'" y2="0"><stop offset="0" stop-color="#2442FF" stop-opacity="0"/><stop offset=".22" stop-color="#2442FF"/><stop offset=".78" stop-color="#2442FF"/><stop offset="1" stop-color="#2442FF" stop-opacity="0"/></linearGradient>'
+   +'<linearGradient id="mi-f" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#5A74FF" stop-opacity="0"/><stop offset=".5" stop-color="#FFFFFF"/><stop offset="1" stop-color="#5A74FF" stop-opacity="0"/></linearGradient>'
+   +'<linearGradient id="mi-rv" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".9" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>'
+   +'<linearGradient id="mi-gl" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+   +'<radialGradient id="mi-bm"><stop offset="0" stop-color="#4C66FF" stop-opacity=".55"/><stop offset=".45" stop-color="#2442FF" stop-opacity=".22"/><stop offset="1" stop-color="#2442FF" stop-opacity="0"/></radialGradient>'
+   +'<radialGradient id="mi-fl"><stop offset="0" stop-color="#6A82FF" stop-opacity=".7"/><stop offset=".4" stop-color="#2442FF" stop-opacity=".3"/><stop offset="1" stop-color="#2442FF" stop-opacity="0"/></radialGradient>'
+   +'<filter id="mi-lg" x="-10%" y="-900%" width="120%" height="1900%"><feGaussianBlur stdDeviation="46"/></filter>'
+   +'<filter id="mi-sg" x="-120%" y="-120%" width="340%" height="340%"><feGaussianBlur stdDeviation="34"/></filter>'
+   +'<mask id="mi-rvm" maskUnits="userSpaceOnUse" x="-400" y="-1400" width="3800" height="2800"><g class="mi-rv"><rect x="-3600" y="-1400" width="4000" height="2800" fill="url(#mi-rv)"/></g></mask>'
+   +'<clipPath id="mi-lc">'+clip+'</clipPath>'
+   +'</defs>'
+   +'<g class="mi-cam"><g class="mi-G">'
+     +'<path class="mi-pa" d="M0 0H'+rw+'V'+rh+'H0Z" fill="url(#mi-bgg)"/>'
+     +'<path class="mi-pb" fill-rule="evenodd" d="M0 0H'+rw+'V'+rh+'H0Z '+hole+'" fill="url(#mi-bgg)" opacity="0"/>'
+     +'<g transform="translate('+tx+' '+ty+') scale('+k+')">'
+       +'<circle class="mi-flash" cx="'+cx+'" cy="'+cy+'" r="900" fill="url(#mi-fl)" opacity="0"/>'
+       +'<g class="mi-fade">'
+         +'<g class="mi-lineglow"><g class="mi-linewrap"><g filter="url(#mi-lg)"><rect x="'+LX0+'" y="'+(cy-LH-6)+'" width="'+(LX1-LX0)+'" height="'+(L.lt+12)+'" fill="url(#mi-g)"/></g></g></g>'
+         +'<g class="mi-line"><rect x="'+LX0+'" y="'+(cy-LH)+'" width="'+(LX1-LX0)+'" height="'+L.lt+'" fill="url(#mi-g)"/></g>'
+         +'<rect class="mi-flare" x="'+(cx-2400)+'" y="'+(cy-4)+'" width="4800" height="8" fill="url(#mi-f)"/>'
+         +'<g mask="url(#mi-rvm)"><g transform="translate('+L.shift+' 0)">'+lets+'</g></g>'
+         +'<g class="mi-beam"><ellipse cx="0" cy="'+(-CAP/2+180)+'" rx="260" ry="1500" fill="url(#mi-bm)"/></g>'
+         +'<g clip-path="url(#mi-lc)"><g class="mi-gl"><rect x="-90" y="'+(-CAP-40)+'" width="180" height="'+(CAP+80)+'" fill="url(#mi-gl)"/></g></g>'
+       +'</g>'
+       +'<g class="mi-dotw"><g class="mi-dot"><g filter="url(#mi-sg)"><circle cx="'+cx+'" cy="'+cy+'" r="46" fill="#2442FF"/></g><circle cx="'+cx+'" cy="'+cy+'" r="15" fill="#fff"/></g></g>'
+       +'<g class="mi-starw"><g class="mi-starglow"><g filter="url(#mi-sg)"><path transform="'+starAbs+'" d="'+L.sd+'" fill="#2442FF"/></g><g filter="url(#mi-sg)" opacity=".9"><path transform="'+starAbs+'" d="'+L.sd+'" fill="#2442FF"/></g></g>'
+         +'<g transform="translate('+cx+' '+cy+')"><g class="mi-pop"><path transform="'+starT+'" d="'+L.sd+'" fill="#F5F5F2"/></g></g></g>'
+     +'</g>'
+     +'<path class="mi-rim" d="'+hole+'" fill="none" stroke="#2442FF" stroke-opacity=".45" stroke-width="12" vector-effect="non-scaling-stroke" opacity="0"/>'
+   +'<path class="mi-rim" d="'+hole+'" fill="none" stroke="#F5F5F2" stroke-width="2.5" vector-effect="non-scaling-stroke" opacity="0"/>'
+   +'</g></g></svg>';
+  var ov=document.createElement('div'); ov.className='mi'; if(fixed)ov.style.position='fixed';
+  ov.innerHTML=svg+'<div class="mi-vig"></div><div class="mi-grain"></div>'+(mode==='full'?'<div class="mi-skip">Tap to skip</div>':'');
+  root.appendChild(ov);
+  function q(c){return ov.querySelector('.'+c);}
+  function A(el,kf,opt){opt.fill='both';var a=el.animate(kf,opt);a.playbackRate=speed;anims.push(a);return a;}
+  var s=function(x){return Math.round(x*1000);};
+  var cam=q('mi-cam'), G=q('mi-G');
+  cam.style.transformOrigin=(rw/2)+'px '+(rh/2)+'px';
+  G.style.transformOrigin=Px+'px '+Py+'px';
+  /* camera: a slow push-in for the whole shot */
+  A(cam,[{transform:'scale(1)'},{transform:'scale(1.06)'}],{duration:s(T.portal[0]),easing:'cubic-bezier(.3,.55,.3,1)'});
+  /* 1. a point of light */
+  A(q('mi-dot'),[{transform:'scale(.2)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:s(.45),delay:s(T.dot),easing:EXP});
+  A(q('mi-dotw'),[{opacity:1},{opacity:0}],{duration:s(.15),delay:s(T.star),easing:'linear'});
+  /* 2. it stretches into the line */
+  var ln=[{transform:'scaleX(0)',opacity:0},{opacity:1,offset:.15},{transform:'scaleX(1)',opacity:1}];
+  A(q('mi-line'),ln,{duration:s(T.line[1]),delay:s(T.line[0]),easing:EXP});
+  A(q('mi-linewrap'),ln,{duration:s(T.line[1]),delay:s(T.line[0]),easing:EXP});
+  A(q('mi-flare'),[{transform:'scaleX(0)',opacity:0},{transform:'scaleX(.55)',opacity:1,offset:.3},{transform:'scaleX(1)',opacity:0}],{duration:s(T.line[1]*1.15),delay:s(T.line[0]),easing:'cubic-bezier(.2,.7,.2,1)'});
+  /* 3. a beam of light sweeps across and the letters appear behind it */
+  var sw=T.sweep, ease='cubic-bezier(.45,0,.2,1)';
+  A(q('mi-rv'),[{transform:'translateX(-700px)'},{transform:'translateX(2900px)'}],{duration:s(sw[1]),delay:s(sw[0]),easing:ease});
+  var bar=[{transform:'translateX(-500px)',opacity:0},{opacity:1,offset:.08},{opacity:1,offset:.88},{transform:'translateX(3100px)',opacity:0}];
+  A(q('mi-gl'),bar,{duration:s(sw[1]),delay:s(sw[0]),easing:ease});
+  A(q('mi-beam'),bar,{duration:s(sw[1]),delay:s(sw[0]),easing:ease});
+  /* 4. the star lights up */
+  A(q('mi-pop'),[{transform:'scale(0) rotate(-90deg)',opacity:0},{transform:'scale(1.4) rotate(0deg)',opacity:1,offset:.5},{transform:'scale(1) rotate(0deg)',opacity:1}],{duration:s(.7),delay:s(T.star),easing:EXP});
+  A(q('mi-starglow'),[{opacity:0},{opacity:1,offset:.35},{opacity:.75}],{duration:s(.8),delay:s(T.star),easing:'ease-out'});
+  A(q('mi-flash'),[{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'scale(.7)',offset:.25},{opacity:0,transform:'scale(1.3)'}],{duration:s(.7),delay:s(T.star),easing:'ease-out'}).effect.updateTiming({});
+  q('mi-flash').style.transformBox='fill-box'; q('mi-flash').style.transformOrigin='center';
+  var sk=q('mi-skip'); if(sk)A(sk,[{opacity:0},{opacity:1,offset:.25},{opacity:1,offset:.8},{opacity:0}],{duration:s(T.portal[0]-.8),delay:s(.7),easing:'linear'});
+  /* 5. the dive into the star */
+  var p0=T.portal[0], pd=T.portal[1], one={duration:1,delay:s(p0),easing:'linear'};
+  A(q('mi-pa'),[{opacity:1},{opacity:0}],one);
+  A(q('mi-pb'),[{opacity:0},{opacity:1}],one);
+  A(q('mi-starw'),[{opacity:1},{opacity:0}],{duration:s(.12),delay:s(p0),easing:'linear'});
+  A(q('mi-fade'),[{opacity:1},{opacity:0}],{duration:s(.3),delay:s(p0),easing:'ease-in'});
+  var z=[]; for(var i=0;i<=8;i++){z.push({transform:'scale('+Math.pow(SEND,i/8).toFixed(3)+')',offset:i/8});}
+  A(G,z,{duration:s(pd),delay:s(p0),easing:'cubic-bezier(.5,0,.6,1)'});
+  ov.querySelectorAll('.mi-rim').forEach(function(r){A(r,[{opacity:0},{opacity:1,offset:.06},{opacity:.9,offset:.55},{opacity:0}],{duration:s(pd),delay:s(p0),easing:'linear'});});
+  A(q('mi-vig'),[{opacity:1},{opacity:0}],{duration:s(.5),delay:s(p0),easing:'ease-out'});
+  A(q('mi-grain'),[{opacity:.09},{opacity:0}],{duration:s(.6),delay:s(p0),easing:'ease-out'});
+  /* the site settles like the camera is still moving */
+  if(world)A(world,[{transform:'scale(1.16)'},{transform:'scale(1)'}],{duration:s(pd+.5),delay:s(p0),easing:EXP});
+  /* 6. the header logo scans in */
+  var hd=A(header,[{clipPath:'inset(0 100% 0 0)',opacity:1},{clipPath:'inset(0 0% 0 0)',opacity:1}],{duration:s(.6),delay:s(T.header),easing:IO});
+  function cleanup(){ov.remove(); anims.forEach(function(a){try{a.cancel();}catch(e){}}); if(o.onDone)o.onDone();}
+  hd.finished.then(function(){if(done)return;done=true;cleanup();}).catch(function(){});
+  function skip(){
+    if(done)return; done=true;
+    anims.forEach(function(a){try{a.cancel();}catch(e){}});
+    ov.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'}).finished.then(function(){ov.remove(); if(o.onDone)o.onDone();}).catch(function(){ov.remove();});
+  }
+  ov.addEventListener('pointerdown',skip);
+  function key(e){if(e.key==='Escape'||e.key==='Enter'||e.key===' '){skip();document.removeEventListener('keydown',key);}}
+  document.addEventListener('keydown',key);
+  return {skip:skip,total:T.header+.6};
+}
+return MizarIntro;
+})();
+
+/* ============================================================
+   OPENING INTRO. Decided in <head> (window.__mizarIntro), played here.
+   ============================================================ */
+function startIntro(){
+  const cfg=window.__mizarIntro, de=document.documentElement;
+  if(!cfg)return;
+  const end=()=>de.classList.remove('intro-on');
+  try{
+    const logo=document.querySelector('#brand svg'), world=document.getElementById('world');
+    if(!logo||!world||!document.body.animate){end();return;}
+    try{sessionStorage.setItem('mizar-intro','1');}catch(e){}
+    MizarIntro({root:document.body,headerLogo:logo,world:world,mode:cfg.mode,fixed:true,
+      width:de.clientWidth,height:de.clientHeight,onDone:end});
+  }catch(e){end();}
+}
+startIntro();
 Store.getCatalog().then(c=>{
   state.catalog=c;loadCart();updateCartCount();
   route();
