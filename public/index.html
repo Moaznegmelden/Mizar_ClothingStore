@@ -248,10 +248,12 @@ a{color:inherit;text-decoration:none}
 /* opening intro */
 html.intro-on{overflow:hidden}
 html.intro-on #brand svg{opacity:0}
+html.intro-on #world{will-change:transform}
+html.intro-on .item,html.intro-on .item .piece{animation:none!important}
 #world{transform-origin:50% 40vh}
 .mi{position:fixed;inset:0;z-index:100;cursor:pointer;touch-action:manipulation;overflow:hidden}
 .mi svg{position:absolute;inset:0;display:block;width:100%;height:100%}
-.mi-grain{position:absolute;inset:-10%;opacity:.09;pointer-events:none;mix-blend-mode:screen;
+.mi-grain{position:absolute;inset:-10%;opacity:.09;pointer-events:none;will-change:transform;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
   animation:mi-grain .9s steps(1) infinite}
 @keyframes mi-grain{0%{transform:translate(0,0)}17%{transform:translate(-3%,2%)}34%{transform:translate(2%,-3%)}51%{transform:translate(-2%,-1%)}68%{transform:translate(3%,3%)}85%{transform:translate(-1%,3%)}}
@@ -984,8 +986,8 @@ function MizarIntro(o){
    +'<linearGradient id="mi-gl" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
    +'<radialGradient id="mi-bm"><stop offset="0" stop-color="#4C66FF" stop-opacity=".55"/><stop offset=".45" stop-color="#2442FF" stop-opacity=".22"/><stop offset="1" stop-color="#2442FF" stop-opacity="0"/></radialGradient>'
    +'<radialGradient id="mi-fl"><stop offset="0" stop-color="#6A82FF" stop-opacity=".7"/><stop offset=".4" stop-color="#2442FF" stop-opacity=".3"/><stop offset="1" stop-color="#2442FF" stop-opacity="0"/></radialGradient>'
-   +'<filter id="mi-lg" x="-10%" y="-900%" width="120%" height="1900%"><feGaussianBlur stdDeviation="46"/></filter>'
-   +'<filter id="mi-sg" x="-120%" y="-120%" width="340%" height="340%"><feGaussianBlur stdDeviation="34"/></filter>'
+   +'<radialGradient id="mi-lgr"><stop offset="0" stop-color="#2442FF" stop-opacity=".75"/><stop offset=".35" stop-color="#2442FF" stop-opacity=".32"/><stop offset="1" stop-color="#2442FF" stop-opacity="0"/></radialGradient>'
+   +'<radialGradient id="mi-sgr"><stop offset="0" stop-color="#3E58FF" stop-opacity=".95"/><stop offset=".3" stop-color="#2442FF" stop-opacity=".55"/><stop offset=".65" stop-color="#2442FF" stop-opacity=".16"/><stop offset="1" stop-color="#2442FF" stop-opacity="0"/></radialGradient>'
    +'<mask id="mi-rvm" maskUnits="userSpaceOnUse" x="-400" y="-1400" width="3800" height="2800"><g class="mi-rv"><rect x="-3600" y="-1400" width="4000" height="2800" fill="url(#mi-rv)"/></g></mask>'
    +'<clipPath id="mi-lc">'+clip+'</clipPath>'
    +'</defs>'
@@ -995,15 +997,15 @@ function MizarIntro(o){
      +'<g transform="translate('+tx+' '+ty+') scale('+k+')">'
        +'<circle class="mi-flash" cx="'+cx+'" cy="'+cy+'" r="900" fill="url(#mi-fl)" opacity="0"/>'
        +'<g class="mi-fade">'
-         +'<g class="mi-lineglow"><g class="mi-linewrap"><g filter="url(#mi-lg)"><rect x="'+LX0+'" y="'+(cy-LH-6)+'" width="'+(LX1-LX0)+'" height="'+(L.lt+12)+'" fill="url(#mi-g)"/></g></g></g>'
+         +'<g class="mi-lineglow"><g class="mi-linewrap"><ellipse cx="'+cx+'" cy="'+cy+'" rx="'+((LX1-LX0)/2)+'" ry="190" fill="url(#mi-lgr)"/></g></g>'
          +'<g class="mi-line"><rect x="'+LX0+'" y="'+(cy-LH)+'" width="'+(LX1-LX0)+'" height="'+L.lt+'" fill="url(#mi-g)"/></g>'
          +'<rect class="mi-flare" x="'+(cx-2400)+'" y="'+(cy-4)+'" width="4800" height="8" fill="url(#mi-f)"/>'
          +'<g mask="url(#mi-rvm)"><g transform="translate('+L.shift+' 0)">'+lets+'</g></g>'
          +'<g class="mi-beam"><ellipse cx="0" cy="'+(-CAP/2+180)+'" rx="260" ry="1500" fill="url(#mi-bm)"/></g>'
          +'<g clip-path="url(#mi-lc)"><g class="mi-gl"><rect x="-90" y="'+(-CAP-40)+'" width="180" height="'+(CAP+80)+'" fill="url(#mi-gl)"/></g></g>'
        +'</g>'
-       +'<g class="mi-dotw"><g class="mi-dot"><g filter="url(#mi-sg)"><circle cx="'+cx+'" cy="'+cy+'" r="46" fill="#2442FF"/></g><circle cx="'+cx+'" cy="'+cy+'" r="15" fill="#fff"/></g></g>'
-       +'<g class="mi-starw"><g class="mi-starglow"><g filter="url(#mi-sg)"><path transform="'+starAbs+'" d="'+L.sd+'" fill="#2442FF"/></g><g filter="url(#mi-sg)" opacity=".9"><path transform="'+starAbs+'" d="'+L.sd+'" fill="#2442FF"/></g></g>'
+       +'<g class="mi-dotw"><g class="mi-dot"><circle cx="'+cx+'" cy="'+cy+'" r="130" fill="url(#mi-sgr)"/><circle cx="'+cx+'" cy="'+cy+'" r="15" fill="#fff"/></g></g>'
+       +'<g class="mi-starw"><g class="mi-starglow"><circle cx="'+cx+'" cy="'+cy+'" r="'+(L.star*1.05)+'" fill="url(#mi-sgr)"/></g>'
          +'<g transform="translate('+cx+' '+cy+')"><g class="mi-pop"><path transform="'+starT+'" d="'+L.sd+'" fill="#F5F5F2"/></g></g></g>'
      +'</g>'
      +'<path class="mi-rim" d="'+hole+'" fill="none" stroke="#2442FF" stroke-opacity=".45" stroke-width="12" vector-effect="non-scaling-stroke" opacity="0"/>'
