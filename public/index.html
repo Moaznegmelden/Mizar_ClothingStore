@@ -357,9 +357,13 @@ const hexFor=n=>COLOR_HEX[String(n).toLowerCase().trim()]||COLOR_HEX[String(n).t
 const PRODUCTS_Q=inv=>`query($cursor:String){products(first:50,after:$cursor,sortKey:CREATED_AT,reverse:true){pageInfo{hasNextPage endCursor}nodes{handle title productType tags description images(first:6){nodes{url}}variants(first:100){nodes{id availableForSale ${inv?'quantityAvailable':''} price{amount} selectedOptions{name value}}}}}}`;
 async function sfetch(query,variables){
   const sh=CONFIG.shopify;
-  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),9000);
+  const url='https://'+sh.domain+'/api/'+sh.apiVersion+'/graphql.json';
+  const init={method:'POST',headers:{'Content-Type':'application/json','X-Shopify-Storefront-Access-Token':sh.token},body:JSON.stringify({query,variables:variables||{}})};
+  /* The timeout is a race, not an AbortSignal: some browser extensions wrap fetch and fail to clone a signal (DataCloneError). */
+  let t;
+  const timeout=new Promise((_,rej)=>{t=setTimeout(()=>rej(new Error('Storefront API timeout')),9000);});
   try{
-    const r=await fetch('https://'+sh.domain+'/api/'+sh.apiVersion+'/graphql.json',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','X-Shopify-Storefront-Access-Token':sh.token},body:JSON.stringify({query,variables:variables||{}})});
+    const r=await Promise.race([fetch(url,init),timeout]);
     if(!r.ok)throw new Error('Storefront API '+r.status);
     return await r.json();
   }finally{clearTimeout(t);}
