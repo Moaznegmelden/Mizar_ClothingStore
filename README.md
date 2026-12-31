@@ -4,6 +4,21 @@ A streetwear store for the Egyptian market. The front end is hand-written HTML, 
 
 The idea was to get the look of a brand site (black stage, one blue accent, clothes hanging on a rail) with the back office of a normal Shopify store. Adding a product in Shopify is all it takes to put it on the site.
 
+## Tech stack
+
+| Layer | What is used |
+|---|---|
+| Language | JavaScript (ES2020, async/await, no TypeScript, no framework, no bundler), HTML5, CSS3 |
+| Styling | Plain CSS with custom properties, CSS Grid and Flexbox, `clip-path`, `env(safe-area-inset-*)`, media queries including `prefers-reduced-motion` |
+| Graphics and motion | Inline SVG (logo paths, drawn garments, the intro), the Web Animations API, CSS transitions |
+| Browser APIs | Pointer Events (drag and swipe), `localStorage` (cart), `sessionStorage` (intro once per visit), `matchMedia`, hash routing with `hashchange` |
+| Commerce backend | Shopify, through the Storefront API (GraphQL, API version 2026-07) |
+| Hosting | Cloudflare Workers with static assets, configured in `wrangler.jsonc` |
+| Fonts | Anton for display, Inter for text, loaded from Google Fonts |
+| Source control | Git and GitHub, one commit per change |
+
+The brand files (logos, social templates, packaging, icons) were generated with Python, Playwright and ffmpeg. Those scripts are not part of this repo. Only the web assets are.
+
 ## What a visitor sees
 
 ### The rack
